@@ -45,6 +45,14 @@ describe("reorder, skema, dan versi", () => {
     expect(versionMatches(new Date("2026-11-12T00:00:00.001Z"), "2026-11-12T00:00:00.001Z")).toBe(true);
     expect(versionMatches("2026-11-12T00:00:00.002Z", "2026-11-12T00:00:00.001Z")).toBe(false);
   });
+  it("menerima latar transparan hanya pada kartu", () => {
+    const input = { type: "TEXT", content: { text: "Halo" } };
+    expect(cardSchema.parse({ ...input, style: { backgroundColor: "transparent" } }).style.backgroundColor).toBe("transparent");
+    expect(cardSchema.safeParse({ ...input, style: { textColor: "transparent" } }).success).toBe(false);
+    for (const field of ["backgroundColor", "textColor", "gradientColor"]) {
+      expect(pageThemeSchema.safeParse({ [field]: "transparent" }).success).toBe(false);
+    }
+  });
   it("mengisi default tema lama dan menolak content asing", () => {
     const theme = pageThemeSchema.parse({ backgroundColor: "#ffffff", textColor: "#000000", font: "sans", backgroundStyle: "solid", defaultRadius: 16 });
     expect(theme.contentWidth).toBe(640); expect(theme.cardGap).toBe(16);

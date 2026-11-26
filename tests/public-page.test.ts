@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { parsePageDocument, resolvePublicPage } from "@/server/public-page";
 import { pageThemeSchema } from "@/lib/schemas/page";
 import { publicMetadata } from "@/lib/public-metadata";
+import { cardVariables } from "@/lib/page-presentation";
 
 vi.mock("@/lib/prisma", () => ({ prisma: { page: { findUnique: vi.fn() }, pageSlugHistory: { findUnique: vi.fn() } } }));
 const card = { id: "card-1", pageId: "page-1", type: "TEXT" as const, order: 0, isVisible: true, content: { text: "Konten aman" }, style: {}, createdAt: new Date(), updatedAt: new Date() };
@@ -60,6 +61,13 @@ describe("resolusi halaman publik", () => {
     expect(JSON.stringify(log.mock.calls)).not.toContain("JANGAN LOG ISI");
     expect(parsePageDocument(page, [card, hidden], true).cards.map((item) => item.id)).toEqual([card.id, "hidden"]);
     log.mockRestore();
+  });
+  it("mempertahankan latar transparan pada kartu dan variabel CSS", () => {
+    const transparent = { ...card, style: { backgroundColor: "transparent" } };
+    const document = parsePageDocument(page, [transparent]);
+    expect(document.cards).toHaveLength(1);
+    expect(document.cards[0].data.style.backgroundColor).toBe("transparent");
+    expect(cardVariables(document.cards[0].data)["--card-bg"]).toBe("transparent");
   });
   it("tema rusak memakai default tanpa menjatuhkan halaman", () => {
     const log = vi.spyOn(console, "warn").mockImplementation(() => {});

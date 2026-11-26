@@ -16,7 +16,7 @@ const label = z.string().trim().min(1).max(200);
 const image = z.strictObject({ url: assetUrlSchema, alt: label, caption: z.string().max(500).optional() });
 
 export const cardStyleSchema = z.strictObject({
-  backgroundColor: colorSchema.default("#ffffff"),
+  backgroundColor: z.union([colorSchema, z.literal("transparent")]).default("#ffffff"),
   textColor: colorSchema.default("#0f172a"),
   radius: z.number().int().min(0).max(64).default(16),
   shadow: z.enum(["none", "sm", "md", "lg"]).default("sm"),

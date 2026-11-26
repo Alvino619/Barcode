@@ -4,7 +4,11 @@ import { ColorField, ContrastWarning, Field, Select } from "./fields";
 
 export function StyleForm({ card, onChange }: { card: ValidatedCard; onChange: (card: ValidatedCard) => void }) {
   const patch = (values: Record<string, unknown>) => onChange({ ...card, style: { ...card.style, ...values } } as ValidatedCard);
-  return <div className="space-y-4"><div className="grid grid-cols-2 gap-3"><ColorField label="Warna latar" value={card.style.backgroundColor} onChange={(backgroundColor) => patch({ backgroundColor })} /><ColorField label="Warna teks" value={card.style.textColor} onChange={(textColor) => patch({ textColor })} /></div><ContrastWarning text={card.style.textColor} background={card.style.backgroundColor} />
+  const transparent = card.style.backgroundColor === "transparent";
+  return <div className="space-y-4">
+    <label className="flex min-h-[44px] cursor-pointer items-center gap-2 text-sm"><input type="checkbox" checked={transparent} onChange={(event) => patch({ backgroundColor: event.target.checked ? "transparent" : "#ffffff" })} />Latar transparan</label>
+    <div className="grid grid-cols-2 gap-3">{!transparent && <ColorField label="Warna latar" value={card.style.backgroundColor} onChange={(backgroundColor) => patch({ backgroundColor })} />}<ColorField label="Warna teks" value={card.style.textColor} onChange={(textColor) => patch({ textColor })} /></div>
+    {transparent ? <p className="text-xs text-muted-foreground">Pastikan warna teks tetap terbaca pada latar halaman.</p> : <ContrastWarning text={card.style.textColor} background={card.style.backgroundColor} />}
     <div className="grid grid-cols-2 gap-3"><Field label="Radius (px)" type="number" min={0} max={64} value={card.style.radius} onChange={(v) => patch({ radius: Number(v) })} /><Field label="Padding (px)" type="number" min={0} max={64} value={card.style.padding} onChange={(v) => patch({ padding: Number(v) })} /></div>
     <Select label="Bayangan" value={card.style.shadow} options={[["none", "Tanpa bayangan"], ["sm", "Kecil"], ["md", "Sedang"], ["lg", "Besar"]]} onChange={(shadow) => patch({ shadow })} />
     <Select label="Perataan" value={card.style.alignment} options={[["left", "Kiri"], ["center", "Tengah"], ["right", "Kanan"]]} onChange={(alignment) => patch({ alignment })} />

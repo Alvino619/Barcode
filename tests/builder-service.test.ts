@@ -34,6 +34,15 @@ describe("penyimpanan builder", () => {
     expect(mocks.tx.card.upsert.mock.calls[0][0].where.id).toBe(data.document.cards[0].id);
     expect(new Date(result.updatedAt).getTime()).toBeGreaterThan(mocks.page.updatedAt.getTime());
   });
+  it("menyimpan latar transparan pada create dan update kartu", async () => {
+    const data = payload();
+    data.document.cards[0].data.style.backgroundColor = "transparent";
+    await saveBuilder(user, mocks.page.id, data);
+    expect(mocks.tx.card.upsert.mock.calls[0][0]).toMatchObject({
+      create: { style: { backgroundColor: "transparent" } },
+      update: { style: { backgroundColor: "transparent" } },
+    });
+  });
   it("menolak ID kartu dari halaman lain", async () => {
     mocks.tx.card.count.mockResolvedValue(1);
     await expect(saveBuilder(user, mocks.page.id, payload())).rejects.toMatchObject({ status: 403 });

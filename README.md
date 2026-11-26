@@ -66,6 +66,9 @@ Mengubah variabel seed tidak mengubah akun yang sudah ada.
 `type`, serta tipe `CardInput` dan `ValidatedCard`. Setiap cabang memvalidasi
 content dan style, menolak properti asing, dan mengisi default style. Style umum:
 `backgroundColor`, `textColor`, `radius`, `shadow`, `padding`, `alignment`, `icon`.
+Latar kartu menerima hex enam digit atau `transparent`; warna teks dan warna tema
+tetap menggunakan hex enam digit. Di editor, pilihan latar transparan tidak
+menyimpan warna latar kartu sebelumnya.
 Ada tambahan per tipe, misalnya `columns`/`gap` untuk GALLERY dan
 `lineStyle`/`thickness` untuk DIVIDER. TEXT berisi teks biasa, bukan HTML.
 Tema divalidasi dengan `pageThemeSchema` di `lib/schemas/page.ts`.
