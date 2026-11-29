@@ -1,0 +1,19 @@
+.admin-shell { font-family: system-ui, sans-serif; color: #252321; background: #faf8f5; min-height: 100vh; padding: 1.5rem; line-height: 1.5; }
+.admin-shell > main { max-width: 70rem; margin: 2rem auto; }
+.admin-shell > header > nav { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+.admin-shell a:not(.storefront-preview *) { color: #724052; }
+.admin-shell :focus-visible { outline: 3px solid #9d3d66; outline-offset: 3px; }
+.admin-shell form { margin: 1rem 0; }
+.admin-field { margin: 1rem 0; }
+.admin-field label, .admin-field input, .admin-field textarea, .admin-field select { display: block; }
+.admin-field input, .admin-field textarea, .admin-field select { width: min(100%, 36rem); box-sizing: border-box; padding: .55rem; font: inherit; }
+.admin-field textarea { min-height: 7rem; }
+.admin-shell button { font: inherit; padding: .4rem .7rem; cursor: pointer; }
+.admin-shell button:disabled { cursor: not-allowed; }
+.admin-error, .admin-shell [role=alert] { color: #a01525; }
+.admin-images { display: flex; flex-wrap: wrap; gap: 1rem; padding-left: 1.5rem; }
+.admin-images img { object-fit: cover; display: block; }
+.admin-list { padding: 0; list-style: none; }
+.admin-list > li { border-block-start: 1px solid #ccc; padding: 1rem 0; }
+.admin-actions { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.admin-actions form { margin: 0; }

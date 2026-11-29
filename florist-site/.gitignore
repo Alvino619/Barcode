@@ -1,0 +1,22 @@
+node_modules/
+.next/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+media/
+
+# Testing
+coverage/
+*.log
+
+# Deployment and backups
+backups/
+releases/
+*.dump
+*.sql.gz
+*.tar
+*.tar.gz
+*.pem
+*.key
+compose.override.yaml

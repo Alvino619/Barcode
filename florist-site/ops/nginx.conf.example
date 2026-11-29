@@ -1,0 +1,24 @@
+# Template only: install as a separate server on the existing trusted host proxy.
+# Replace domain, certificate paths, and 127.0.0.1:3001 after inventory.
+# Assumes nginx directly receives client TLS connections, not an upstream proxy/CDN.
+server {
+    listen 443 ssl;
+    server_name florist.example.invalid;
+    ssl_certificate /etc/ssl/florist/fullchain.pem;
+    ssl_certificate_key /etc/ssl/florist/privkey.pem;
+
+    # Application enforces 8 MiB file plus 64 KiB multipart overhead.
+    client_max_body_size 8256k;
+    # Monitor through loopback; do not expose database probes to the internet.
+    location ^~ /api/health/ {
+        return 404;
+    }
+    location / {
+        proxy_pass http://127.0.0.1:3001;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto https;
+    }
+}

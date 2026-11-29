@@ -1,0 +1,202 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum LandingItemKind {
+  BANNER
+  GALLERY
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  passwordHash String
+  active       Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  sessions     Session[]
+}
+
+model Session {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  adminId   String
+  expiresAt DateTime
+  createdAt DateTime  @default(now())
+  admin     AdminUser @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId, expiresAt])
+}
+
+model LoginLimit {
+  key       String   @id
+  count     Int      @default(0)
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
+model Asset {
+  id          String                 @id @default(cuid())
+  key         String                 @unique
+  mime        String                 @default("image/webp")
+  width       Int
+  height      Int
+  byteSize    Int
+  deletingAt  DateTime?
+  orphanedAt  DateTime?
+  createdAt   DateTime               @default(now())
+  productImages ProductRevisionImage[]
+  landingRevisions LandingItemRevision[]
+}
+
+model Category {
+  id                    String             @id @default(cuid())
+  draftRevisionId       String?            @unique
+  publishedRevisionId   String?            @unique
+  draftVersion          Int                @default(0)
+  publishedDraftVersion Int?
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+  draftRevision         CategoryRevision?  @relation("CategoryDraft", fields: [draftRevisionId], references: [id], onDelete: NoAction)
+  publishedRevision     CategoryRevision?  @relation("CategoryPublished", fields: [publishedRevisionId], references: [id], onDelete: NoAction)
+  revisions             CategoryRevision[] @relation("CategoryRevisions")
+  productRevisions      ProductRevision[]
+}
+
+model CategoryRevision {
+  id          String    @id @default(cuid())
+  categoryId  String
+  name        String
+  description String
+  createdAt   DateTime  @default(now())
+  retiredAt   DateTime?
+  category    Category  @relation("CategoryRevisions", fields: [categoryId], references: [id], onDelete: Cascade)
+  draftFor    Category? @relation("CategoryDraft")
+  publishedFor Category? @relation("CategoryPublished")
+
+  @@unique([id, categoryId])
+  @@index([categoryId])
+}
+
+model Product {
+  id                    String            @id @default(cuid())
+  draftRevisionId       String?           @unique
+  publishedRevisionId   String?           @unique
+  draftVersion          Int               @default(0)
+  publishedDraftVersion Int?
+  createdAt             DateTime          @default(now())
+  updatedAt             DateTime          @updatedAt
+  draftRevision         ProductRevision?  @relation("ProductDraft", fields: [draftRevisionId], references: [id], onDelete: NoAction)
+  publishedRevision     ProductRevision?  @relation("ProductPublished", fields: [publishedRevisionId], references: [id], onDelete: NoAction)
+  revisions             ProductRevision[] @relation("ProductRevisions")
+}
+
+model ProductRevision {
+  id           String                 @id @default(cuid())
+  productId    String
+  name         String
+  description  String
+  priceIdr     Int
+  available    Boolean                @default(true)
+  featured     Boolean                @default(false)
+  categoryId   String
+  createdAt    DateTime               @default(now())
+  retiredAt    DateTime?
+  product      Product                @relation("ProductRevisions", fields: [productId], references: [id], onDelete: Cascade)
+  category     Category               @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  images       ProductRevisionImage[]
+  draftFor     Product?               @relation("ProductDraft")
+  publishedFor Product?               @relation("ProductPublished")
+
+  @@unique([id, productId])
+  @@index([productId])
+  @@index([categoryId])
+  @@index([featured, available])
+}
+
+model ProductRevisionImage {
+  id                String          @id @default(cuid())
+  productRevisionId String
+  assetId           String
+  position          Int
+  productRevision   ProductRevision @relation(fields: [productRevisionId], references: [id], onDelete: Cascade)
+  asset             Asset           @relation(fields: [assetId], references: [id], onDelete: Restrict)
+
+  @@unique([productRevisionId, position])
+  @@index([assetId])
+}
+
+model Store {
+  id                    String          @id @default("store")
+  draftRevisionId       String?         @unique
+  publishedRevisionId   String?         @unique
+  draftVersion          Int             @default(0)
+  publishedDraftVersion Int?
+  createdAt             DateTime        @default(now())
+  updatedAt             DateTime        @updatedAt
+  draftRevision         StoreRevision?  @relation("StoreDraft", fields: [draftRevisionId], references: [id], onDelete: NoAction)
+  publishedRevision     StoreRevision?  @relation("StorePublished", fields: [publishedRevisionId], references: [id], onDelete: NoAction)
+  revisions             StoreRevision[] @relation("StoreRevisions")
+}
+
+model StoreRevision {
+  id           String   @id @default(cuid())
+  storeId      String
+  name         String
+  description  String
+  address      String
+  openingHours String
+  whatsapp     String
+  instagramUrl String?
+  facebookUrl  String?
+  tiktokUrl    String?
+  createdAt    DateTime @default(now())
+  retiredAt    DateTime?
+  store        Store    @relation("StoreRevisions", fields: [storeId], references: [id], onDelete: Cascade)
+  draftFor     Store?   @relation("StoreDraft")
+  publishedFor Store?   @relation("StorePublished")
+
+  @@unique([id, storeId])
+  @@index([storeId])
+}
+
+model LandingItem {
+  id                    String                @id @default(cuid())
+  kind                  LandingItemKind
+  draftRevisionId       String?               @unique
+  publishedRevisionId   String?               @unique
+  draftVersion          Int                   @default(0)
+  publishedDraftVersion Int?
+  createdAt             DateTime              @default(now())
+  updatedAt             DateTime              @updatedAt
+  draftRevision         LandingItemRevision?  @relation("LandingItemDraft", fields: [draftRevisionId], references: [id], onDelete: NoAction)
+  publishedRevision     LandingItemRevision?  @relation("LandingItemPublished", fields: [publishedRevisionId], references: [id], onDelete: NoAction)
+  revisions             LandingItemRevision[] @relation("LandingItemRevisions")
+
+  @@index([kind])
+}
+
+model LandingItemRevision {
+  id            String      @id @default(cuid())
+  landingItemId String
+  assetId       String
+  alt           String
+  position      Int
+  caption       String?
+  createdAt     DateTime    @default(now())
+  retiredAt     DateTime?
+  landingItem   LandingItem @relation("LandingItemRevisions", fields: [landingItemId], references: [id], onDelete: Cascade)
+  asset         Asset       @relation(fields: [assetId], references: [id], onDelete: Restrict)
+  draftFor      LandingItem? @relation("LandingItemDraft")
+  publishedFor  LandingItem? @relation("LandingItemPublished")
+
+  @@unique([id, landingItemId])
+  @@index([landingItemId])
+  @@index([assetId])
+}
