@@ -5,7 +5,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends openssl \
     && rm -rf /var/lib/apt/lists/*
 
 FROM base AS deps
-COPY package.json package-lock.json ./
+COPY --chmod=0644 package.json package-lock.json ./
 RUN npm ci
 
 # Kept separate from the public runtime for migrations and maintenance.
@@ -14,7 +14,9 @@ COPY prisma ./prisma
 COPY scripts ./scripts
 COPY server ./server
 COPY tsconfig.json ./
-RUN npx prisma generate
+RUN chmod -R u=rwX,go=rX prisma scripts server \
+    && chmod 0644 tsconfig.json \
+    && npx prisma generate
 ENV NODE_ENV=production
 USER node
 CMD ["npm", "run", "cleanup"]
@@ -28,6 +30,7 @@ ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public
+RUN chmod -R u+rX,go-w /app
 USER node
 EXPOSE 3000
 CMD ["node", "server.js"]
