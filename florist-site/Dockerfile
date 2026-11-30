@@ -1,4 +1,4 @@
-# Build the runtime with a disposable florist-only fixture database.
+# Build the runtime without database access; the storefront is generated on demand.
 FROM node:22-bookworm-slim AS base
 WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends openssl \
@@ -21,8 +21,7 @@ CMD ["npm", "run", "cleanup"]
 
 FROM deps AS build
 COPY . .
-RUN --mount=type=secret,id=database_url,required=true \
-    DATABASE_URL="$(cat /run/secrets/database_url)" npm run build
+RUN NODE_OPTIONS="--max-old-space-size=512" npm run build
 
 FROM base AS runtime
 ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000
